@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>عدّاد أذكار بعد الصلاة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #eef4f1;
+        --bg-2: #e2ede7;
+        --surface: #ffffff;
+        --ink: #12312a;
+        --muted: #5c7a70;
+        --line: #cfe0d8;
+        --accent: #0e7a5f;
+        --accent-deep: #0a5c48;
+        --accent-soft: #d9efe6;
+        --gold: #b8862b;
+        --ring-track: #d7e6de;
+        --shadow: 0 18px 44px rgba(10, 92, 72, .16);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1a16;
+          --bg-2: #0f241d;
+          --surface: #132a23;
+          --ink: #e8f3ee;
+          --muted: #9db8ad;
+          --line: #24443a;
+          --accent: #2fbf94;
+          --accent-deep: #25a37d;
+          --accent-soft: #173a30;
+          --gold: #d9a84e;
+          --ring-track: #22443a;
+          --shadow: 0 18px 44px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; }
+      body {
+        font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(560px 380px at 85% -60px, var(--accent-soft), transparent 65%),
+          linear-gradient(180deg, var(--bg), var(--bg-2));
+        min-height: 100dvh;
+      }
+      main {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 28px 20px 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .kicker {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--accent-deep);
+        margin: 0 0 6px;
+      }
+      @media (prefers-color-scheme: dark) { .kicker { color: var(--accent); } }
+      h1 {
+        font-family: "Amiri", serif;
+        font-size: clamp(30px, 7vw, 40px);
+        line-height: 1.35;
+        margin: 0 0 4px;
+        text-align: center;
+        font-weight: 700;
+      }
+      .sub { color: var(--muted); font-size: 15px; margin: 0 0 22px; text-align: center; }
+
+      /* steps */
+      .steps {
+        list-style: none;
+        margin: 0 0 26px;
+        padding: 0;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .steps li {
+        flex: 1 1 92px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px 6px 8px;
+        text-align: center;
+        transition: border-color .25s, background .25s, transform .25s;
+      }
+      .steps .name {
+        font-family: "Amiri", serif;
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1.5;
+        display: block;
+      }
+      .steps li:nth-child(2) .name,
+      .steps li:last-child .name { font-size: 13.5px; }
+      .steps .target { font-size: 12.5px; color: var(--muted); display: block; margin-top: 2px; }
+      .steps li.active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        transform: translateY(-2px);
+      }
+      .steps li.done { opacity: .75; }
+      .steps li.done .target { color: var(--accent-deep); font-weight: 700; }
+      @media (prefers-color-scheme: dark) { .steps li.done .target { color: var(--accent); } }
+
+      /* counter */
+      .counter-wrap { position: relative; width: min(78vw, 320px); aspect-ratio: 1; margin: 0 auto; }
+      .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+      .ring circle { fill: none; stroke-width: 10; }
+      .ring .track { stroke: var(--ring-track); }
+      .ring .bar {
+        stroke: var(--accent);
+        stroke-linecap: round;
+        transition: stroke-dashoffset .3s ease;
+      }
+      .tap {
+        position: absolute;
+        inset: 22px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        background: var(--surface);
+        box-shadow: var(--shadow), inset 0 0 0 1px var(--line);
+        color: var(--ink);
+        font-family: inherit;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 24px;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        transition: transform .08s ease;
+      }
+      .tap:active { transform: scale(.965); }
+      .tap:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+      .dhikr {
+        font-family: "Amiri", serif;
+        font-weight: 700;
+        font-size: 42px;
+        line-height: 1.5;
+        text-align: center;
+      }
+      .dhikr.long { font-size: 23px; line-height: 1.9; }
+      .count {
+        font-size: 54px;
+        font-weight: 700;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent-deep);
+      }
+      @media (prefers-color-scheme: dark) { .count { color: var(--accent); } }
+      .count.pop { animation: pop .22s ease; }
+      @keyframes pop { 40% { transform: scale(1.14); } }
+      .of { color: var(--muted); font-size: 15px; }
+      .hint { color: var(--muted); font-size: 14px; margin: 18px 0 0; text-align: center; }
+
+      /* overall progress */
+      .overall { width: 100%; margin-top: 26px; }
+      .overall .row {
+        display: flex; justify-content: space-between;
+        font-size: 13.5px; color: var(--muted); margin-bottom: 7px;
+      }
+      .overall .row b { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .track-bar {
+        height: 8px; border-radius: 99px; background: var(--ring-track); overflow: hidden;
+      }
+      .track-bar i {
+        display: block; height: 100%; width: 0%;
+        background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+        border-radius: 99px; transition: width .3s ease;
+      }
+
+      .controls { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; justify-content: center; }
+      .btn {
+        font-family: inherit;
+        font-size: 15px; font-weight: 600;
+        padding: 11px 22px;
+        min-height: 44px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .btn:active { transform: scale(.97); }
+      .btn:disabled { opacity: .4; cursor: default; }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #06231b; } }
+
+      /* notes */
+      .notes {
+        width: 100%;
+        margin-top: 34px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        padding: 22px;
+      }
+      .notes h2 {
+        font-family: "Amiri", serif;
+        font-size: 26px;
+        line-height: 1.5;
+        margin: 0 0 10px;
+      }
+      .notes ul { list-style: none; margin: 0; padding: 0; }
+      .notes li {
+        position: relative;
+        padding: 7px 22px 7px 0;
+        font-size: 15.5px;
+        line-height: 1.9;
+        color: var(--ink);
+      }
+      .notes li::before {
+        content: "";
+        position: absolute;
+        right: 2px;
+        top: 19px;
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .notes li + li { border-top: 1px solid var(--line); }
+
+      /* WhatsApp version */
+      .wa {
+        width: 100%;
+        margin-top: 34px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        padding: 22px;
+      }
+      .wa h2 {
+        font-family: "Amiri", serif;
+        font-size: 26px;
+        line-height: 1.5;
+        margin: 0 0 6px;
+      }
+      .wa .note { color: var(--muted); font-size: 14.5px; line-height: 1.9; margin: 0 0 16px; }
+      .wa-bubble {
+        background: #d9fdd3;
+        color: #12312a;
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 15.5px;
+        line-height: 1.95;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      @media (prefers-color-scheme: dark) {
+        .wa-bubble { background: #005c4b; color: #e8f3ee; }
+      }
+      .wa-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .wa-actions .btn {
+        flex: 1 1 160px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        text-decoration: none;
+      }
+      .btn.wa-btn { background: #25d366; border-color: #25d366; color: #06301c; }
+      .copy-status { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; min-height: 1.4em; text-align: center; }
+
+      /* done state */
+      .done-card {
+        display: none;
+        text-align: center;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        padding: 34px 26px 28px;
+        width: 100%;
+      }
+      .done-card.show { display: block; animation: rise .45s ease; }
+      @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+      .done-card .mark {
+        width: 64px; height: 64px; margin: 0 auto 14px;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        display: grid; place-items: center;
+      }
+      .done-card h2 {
+        font-family: "Amiri", serif;
+        font-size: 32px; margin: 0 0 8px; line-height: 1.5;
+      }
+      .done-card p { color: var(--muted); margin: 0 0 20px; line-height: 1.9; font-size: 15.5px; }
+      .hidden { display: none !important; }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="kicker">بعد كل صلاة</p>
+      <h1>أذكار بعد الصلاة</h1>
+      <p class="sub">دوس على الدايرة مع كل مرة، وهينقلك للذكر اللي بعده لوحده</p>
+
+      <ol class="steps" id="steps" aria-label="ترتيب الأذكار"></ol>
+
+      <div id="counterArea">
+        <div class="counter-wrap">
+          <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="track" cx="100" cy="100" r="92"></circle>
+            <circle class="bar" id="ringBar" cx="100" cy="100" r="92"></circle>
+          </svg>
+          <button class="tap" id="tapBtn" type="button" aria-live="polite">
+            <span class="dhikr" id="dhikrText"></span>
+            <span class="count" id="countText">0</span>
+            <span class="of" id="ofText"></span>
+          </button>
+        </div>
+        <p class="hint" id="hint">ابدأ بأستغفر الله</p>
+      </div>
+
+      <section class="done-card" id="doneCard" aria-live="polite">
+        <div class="mark" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <h2>تقبّل الله منك</h2>
+        <p>خلّصت الأذكار الستة: أستغفر الله 3، اللهم أنت السلام، ومنك السلام، تباركت يا ذا الجلال والإكرام مرة واحدة، سبحان الله 33، الحمد لله 33، الله أكبر 33، ولا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير مرة واحدة.</p>
+        <button class="btn primary" id="againBtn" type="button">ابدأ من جديد</button>
+      </section>
+
+      <div class="overall" id="overall">
+        <div class="row"><span>التقدّم الكلي</span><span><b id="totalDone">0</b> من 104</span></div>
+        <div class="track-bar"><i id="totalBar"></i></div>
+      </div>
+
+      <div class="controls" id="controls">
+        <button class="btn" id="undoBtn" type="button">تراجع خطوة</button>
+        <button class="btn" id="resetBtn" type="button">تصفير العدّاد</button>
+      </div>
+
+      <section class="notes" aria-labelledby="notesTitle">
+        <h2 id="notesTitle">ملحوظات سريعة</h2>
+        <ul>
+          <li>الأذكار بعد الصلاة سُنّة، لو نسيتها صلاتك صحيحة.</li>
+          <li>ينفع تكمّل الذكر وانت بتتحرك؛ القعدة ولبس الصلاة مش شرط للذكر.</li>
+          <li>لو قعدت مكانك بوضوئك، الملائكة تدعو لك: «اللهم اغفر له، اللهم ارحمه» — ما لم تُحدث أو تقوم.</li>
+        </ul>
+      </section>
+
+      <section class="wa" aria-labelledby="waTitle">
+        <h2 id="waTitle">نفس الأذكار على واتساب</h2>
+        <p class="note">رسالة واتساب العادية ما بتشغّلش عدّاد باللمس جواها، فجهّزت لك نفس الأذكار بنفس الترتيب والعدد في رسالة جاهزة: افتح واتساب وابعتها لنفسك أو لحد تحبه، أو انسخها والزقها في أي محادثة. ولو بدأت العدّ هنا، الرسالة هتتحدّث بتقدّمك الحالي.</p>
+        <div class="wa-bubble" id="waPreview"></div>
+        <div class="wa-actions">
+          <a class="btn wa-btn" id="waBtn" href="https://wa.me/?text=" target="_blank" rel="noopener">افتح واتساب وابعتها</a>
+          <button class="btn" id="copyBtn" type="button">انسخ نص الرسالة</button>
+        </div>
+        <p class="copy-status" id="copyStatus" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script>
+      var ADHKAR = [
+        { text: "أستغفر الله", short: "أستغفر الله", target: 3 },
+        { text: "اللهم أنت السلام، ومنك السلام، تباركت يا ذا الجلال والإكرام", short: "اللهم أنت السلام…", target: 1 },
+        { text: "سبحان الله", short: "سبحان الله", target: 33 },
+        { text: "الحمد لله", short: "الحمد لله", target: 33 },
+        { text: "الله أكبر", short: "الله أكبر", target: 33 },
+        { text: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", short: "لا إله إلا الله…", target: 1 }
+      ];
+      var TOTAL = 104;
+      var step = 0;   // index into ADHKAR
+      var count = 0;  // count within current dhikr
+      var finished = false;
+
+      var stepsEl = document.getElementById("steps");
+      var dhikrText = document.getElementById("dhikrText");
+      var countText = document.getElementById("countText");
+      var ofText = document.getElementById("ofText");
+      var hint = document.getElementById("hint");
+      var ringBar = document.getElementById("ringBar");
+      var totalDone = document.getElementById("totalDone");
+      var totalBar = document.getElementById("totalBar");
+      var undoBtn = document.getElementById("undoBtn");
+      var waPreview = document.getElementById("waPreview");
+      var waBtn = document.getElementById("waBtn");
+      var copyStatus = document.getElementById("copyStatus");
+      var CIRC = 2 * Math.PI * 92;
+      ringBar.style.strokeDasharray = CIRC;
+
+      function ar(n) { return String(n); }
+
+      ADHKAR.forEach(function (d, i) {
+        var li = document.createElement("li");
+        li.innerHTML = '<span class="name"></span><span class="target"></span>';
+        li.querySelector(".name").textContent = d.short;
+        li.querySelector(".target").textContent = ar(d.target) + (d.target === 1 ? " مرة" : " مرة");
+        stepsEl.appendChild(li);
+      });
+
+      function doneSoFar() {
+        var sum = count;
+        for (var i = 0; i < step; i++) sum += ADHKAR[i].target;
+        return finished ? TOTAL : sum;
+      }
+
+      function buildWaText() {
+        var lines = ["*أذكار بعد الصلاة*", ""];
+        ADHKAR.forEach(function (d, i) {
+          lines.push((i + 1) + ") *" + d.text + "* — " + ar(d.target) + (d.target === 1 ? " مرة واحدة" : " مرة"));
+        });
+        var total = doneSoFar();
+        if (finished) {
+          lines.push("", "خلّصت الأذكار كلها، تقبّل الله منّا ومنكم.");
+        } else if (total > 0) {
+          lines.push("", "وصلت لحد دلوقتي: " + ADHKAR[step].short + " " + ar(count) + " من " + ar(ADHKAR[step].target) + " (المجموع " + ar(total) + " من " + ar(TOTAL) + ").");
+        } else {
+          lines.push("", "تقبّل الله منّا ومنكم.");
+        }
+        lines.push(
+          "",
+          "*ملحوظات سريعة:*",
+          "• الأذكار بعد الصلاة سُنّة، لو نسيتها صلاتك صحيحة.",
+          "• ينفع تكمّل الذكر وانت بتتحرك؛ القعدة ولبس الصلاة مش شرط للذكر.",
+          "• لو قعدت مكانك بوضوئك، الملائكة تدعو لك: اللهم اغفر له، اللهم ارحمه — ما لم تُحدث أو تقوم."
+        );
+        return lines.join("\n");
+      }
+
+      function updateWa() {
+        var text = buildWaText();
+        waBtn.href = "https://wa.me/?text=" + encodeURIComponent(text);
+        waPreview.textContent = "";
+        text.split("\n").forEach(function (line, li) {
+          if (li > 0) waPreview.appendChild(document.createTextNode("\n"));
+          line.split("*").forEach(function (part, pi) {
+            if (!part) return;
+            if (pi % 2 === 1) {
+              var strong = document.createElement("strong");
+              strong.textContent = part;
+              waPreview.appendChild(strong);
+            } else {
+              waPreview.appendChild(document.createTextNode(part));
+            }
+          });
+        });
+      }
+
+      function render(pop) {
+        var d = ADHKAR[Math.min(step, ADHKAR.length - 1)];
+        dhikrText.textContent = d.text;
+        dhikrText.className = "dhikr" + (d.target === 1 ? " long" : "");
+        countText.textContent = ar(count);
+        ofText.textContent = "من " + ar(d.target);
+        if (pop) {
+          countText.classList.remove("pop");
+          void countText.offsetWidth;
+          countText.classList.add("pop");
+        }
+        var frac = d.target ? count / d.target : 0;
+        ringBar.style.strokeDashoffset = CIRC * (1 - frac);
+
+        var lis = stepsEl.children;
+        for (var i = 0; i < lis.length; i++) {
+          lis[i].className = finished || i < step ? "done" : (i === step ? "active" : "");
+          var t = lis[i].querySelector(".target");
+          if (finished || i < step) t.textContent = "تمّت ✓";
+          else if (i === step) t.textContent = ar(count) + " من " + ar(ADHKAR[i].target);
+          else t.textContent = ar(ADHKAR[i].target) + " مرة";
+        }
+
+        var total = doneSoFar();
+        totalDone.textContent = ar(total);
+        totalBar.style.width = (total / TOTAL * 100) + "%";
+        undoBtn.disabled = total === 0;
+        updateWa();
+
+        if (!finished) {
+          hint.textContent = count === 0
+            ? (step === 0 ? "ابدأ بأستغفر الله" : "دلوقتي: " + d.short)
+            : "باقي " + ar(d.target - count) + (d.target - count === 1 ? " مرة واحدة" : " مرات") + " على " + d.short;
+        }
+      }
+
+      function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+      function tap() {
+        if (finished) return;
+        count++;
+        var d = ADHKAR[step];
+        if (count >= d.target) {
+          if (step === ADHKAR.length - 1) {
+            finished = true;
+            buzz([60, 60, 120]);
+            render(true);
+            document.getElementById("counterArea").classList.add("hidden");
+            document.getElementById("controls").classList.add("hidden");
+            document.getElementById("doneCard").classList.add("show");
+            return;
+          }
+          step++;
+          count = 0;
+          buzz([50, 50, 50]);
+        } else {
+          buzz(12);
+        }
+        render(true);
+      }
+
+      function undo() {
+        if (finished) return;
+        if (count > 0) count--;
+        else if (step > 0) { step--; count = ADHKAR[step].target - 1; }
+        render(false);
+      }
+
+      function reset() {
+        step = 0; count = 0; finished = false;
+        document.getElementById("counterArea").classList.remove("hidden");
+        document.getElementById("controls").classList.remove("hidden");
+        document.getElementById("doneCard").classList.remove("show");
+        render(false);
+      }
+
+      document.getElementById("tapBtn").addEventListener("click", tap);
+      undoBtn.addEventListener("click", undo);
+      document.getElementById("resetBtn").addEventListener("click", reset);
+      document.getElementById("againBtn").addEventListener("click", reset);
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        var text = buildWaText();
+        function done(ok) {
+          copyStatus.textContent = ok
+            ? "اتنسخ النص، الزقه في واتساب على طول."
+            : "النسخ ما نفعش هنا، حدّد نص المعاينة وانسخه يدويًا.";
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+          document.body.removeChild(ta);
+          done(ok);
+        }
+      });
+      document.addEventListener("keydown", function (e) {
+        if ((e.code === "Space" || e.code === "Enter") && document.activeElement.tagName !== "BUTTON" && document.activeElement.tagName !== "A") {
+          e.preventDefault(); tap();
+        }
+      });
+
+      render(false);
+    </script>
+  </body>
+</html>
