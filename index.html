@@ -4,7 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#0a5c48" />
+    <meta name="description" content="عدّاد أذكار بعد الصلاة: أستغفر الله 3، اللهم أنت السلام مرة، سبحان الله 33، الحمد لله 33، الله أكبر 33، ولا إله إلا الله وحده لا شريك له مرة." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="أذكار بعد الصلاة" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon-512.png" />
+    <link rel="manifest" id="manifestLink" href="manifest.webmanifest" />
     <title>عدّاد أذكار بعد الصلاة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,23 +23,29 @@
     </style>
     <style>
       :root {
+        --scale: 1;
         --bg: #eef4f1;
-        --bg-2: #e2ede7;
+        --bg-2: #e0ece5;
         --surface: #ffffff;
         --ink: #12312a;
-        --muted: #5c7a70;
-        --line: #cfe0d8;
+        --muted: #55736a;
+        --line: #c9ddd2;
         --accent: #0e7a5f;
         --accent-deep: #0a5c48;
         --accent-soft: #d9efe6;
         --gold: #b8862b;
-        --ring-track: #d7e6de;
+        --ring-track: #d3e4db;
+        --tick: #b9d2c6;
+        --wa-bg: #d9fdd3;
+        --wa-ink: #12312a;
+        --danger: #b3382e;
         --shadow: 0 18px 44px rgba(10, 92, 72, .16);
+        color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme="light"]) {
           --bg: #0b1a16;
-          --bg-2: #0f241d;
+          --bg-2: #0e231c;
           --surface: #132a23;
           --ink: #e8f3ee;
           --muted: #9db8ad;
@@ -41,9 +55,34 @@
           --accent-soft: #173a30;
           --gold: #d9a84e;
           --ring-track: #22443a;
+          --tick: #2c5245;
+          --wa-bg: #005c4b;
+          --wa-ink: #e8f3ee;
+          --danger: #e07a6f;
           --shadow: 0 18px 44px rgba(0, 0, 0, .45);
         }
       }
+      :root[data-theme="dark"] {
+        --bg: #0b1a16;
+        --bg-2: #0e231c;
+        --surface: #132a23;
+        --ink: #e8f3ee;
+        --muted: #9db8ad;
+        --line: #24443a;
+        --accent: #2fbf94;
+        --accent-deep: #25a37d;
+        --accent-soft: #173a30;
+        --gold: #d9a84e;
+        --ring-track: #22443a;
+        --tick: #2c5245;
+        --wa-bg: #005c4b;
+        --wa-ink: #e8f3ee;
+        --danger: #e07a6f;
+        --shadow: 0 18px 44px rgba(0, 0, 0, .45);
+        color-scheme: dark;
+      }
+      :root[data-theme="light"] { color-scheme: light; }
+
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body { margin: 0; }
       body {
@@ -53,83 +92,209 @@
           radial-gradient(560px 380px at 85% -60px, var(--accent-soft), transparent 65%),
           linear-gradient(180deg, var(--bg), var(--bg-2));
         min-height: 100dvh;
+        touch-action: manipulation;
+        transition: background .3s ease, color .3s ease;
       }
       main {
-        max-width: 560px;
+        max-width: 600px;
         margin: 0 auto;
-        padding: 28px 20px 40px;
+        padding: 24px 16px 44px;
         display: flex;
         flex-direction: column;
         align-items: center;
       }
       .kicker {
-        font-size: 14px;
+        font-size: calc(14px * var(--scale));
         font-weight: 600;
         color: var(--accent-deep);
-        margin: 0 0 6px;
+        margin: 0 0 4px;
       }
-      @media (prefers-color-scheme: dark) { .kicker { color: var(--accent); } }
       h1 {
         font-family: "Amiri", serif;
-        font-size: clamp(30px, 7vw, 40px);
+        font-size: calc(clamp(30px, 7vw, 40px) * var(--scale));
         line-height: 1.35;
         margin: 0 0 4px;
         text-align: center;
         font-weight: 700;
       }
-      .sub { color: var(--muted); font-size: 15px; margin: 0 0 22px; text-align: center; }
+      .sub {
+        color: var(--muted);
+        font-size: calc(15px * var(--scale));
+        margin: 0 0 18px;
+        text-align: center;
+        line-height: 1.8;
+      }
+
+      /* toolbar */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        width: 100%;
+        margin-bottom: 20px;
+      }
+      .tool {
+        font-family: inherit;
+        font-size: calc(13.5px * var(--scale));
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 14px;
+        min-height: 42px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: border-color .2s, background .2s, transform .08s;
+      }
+      .tool:active { transform: scale(.96); }
+      .tool:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .tool svg { flex: none; }
+      .tool[aria-pressed="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent-deep);
+      }
+      .tool .dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--tick);
+        transition: background .2s, box-shadow .2s;
+      }
+      .tool.live .dot { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+      .font-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 99px;
+        padding: 3px;
+      }
+      .font-group button {
+        font-family: inherit;
+        font-weight: 700;
+        border: none;
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        border-radius: 99px;
+        min-width: 40px;
+        min-height: 36px;
+        padding: 4px 8px;
+        touch-action: manipulation;
+      }
+      .font-group button:active { background: var(--accent-soft); }
+      .font-group button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+      .font-group .font-label {
+        font-size: calc(13px * var(--scale));
+        font-weight: 600;
+        color: var(--muted);
+        padding: 0 4px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
 
       /* steps */
       .steps {
         list-style: none;
-        margin: 0 0 26px;
+        margin: 0 0 24px;
         padding: 0;
         width: 100%;
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
         gap: 8px;
       }
+      @media (min-width: 560px) { .steps { grid-template-columns: repeat(6, 1fr); } }
       .steps li {
-        flex: 1 1 92px;
+        position: relative;
         background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 10px 6px 8px;
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        padding: 12px 6px 10px;
         text-align: center;
-        transition: border-color .25s, background .25s, transform .25s;
+        transition: border-color .25s, background .25s, transform .25s, opacity .25s, box-shadow .25s;
       }
       .steps .name {
         font-family: "Amiri", serif;
         font-weight: 700;
-        font-size: 16px;
-        line-height: 1.5;
+        font-size: calc(16px * var(--scale));
+        line-height: 1.55;
         display: block;
       }
       .steps li:nth-child(2) .name,
-      .steps li:last-child .name { font-size: 13.5px; }
-      .steps .target { font-size: 12.5px; color: var(--muted); display: block; margin-top: 2px; }
+      .steps li:last-child .name { font-size: calc(13.5px * var(--scale)); }
+      .steps .target {
+        font-size: calc(12.5px * var(--scale));
+        color: var(--muted);
+        display: block;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      .steps .badge {
+        position: absolute;
+        top: 6px;
+        inset-inline-start: 6px;
+        width: 20px; height: 20px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: grid;
+        place-items: center;
+        opacity: 0;
+        transform: scale(.4);
+        transition: opacity .3s, transform .3s cubic-bezier(.34, 1.56, .64, 1);
+      }
       .steps li.active {
         border-color: var(--accent);
         background: var(--accent-soft);
-        transform: translateY(-2px);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(10, 92, 72, .18);
       }
-      .steps li.done { opacity: .75; }
+      .steps li.active .target { color: var(--accent-deep); font-weight: 700; }
+      .steps li.done { opacity: .78; }
+      .steps li.done .badge { opacity: 1; transform: scale(1); }
       .steps li.done .target { color: var(--accent-deep); font-weight: 700; }
-      @media (prefers-color-scheme: dark) { .steps li.done .target { color: var(--accent); } }
 
       /* counter */
-      .counter-wrap { position: relative; width: min(78vw, 320px); aspect-ratio: 1; margin: 0 auto; }
-      .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
-      .ring circle { fill: none; stroke-width: 10; }
+      .counter-wrap {
+        position: relative;
+        width: min(94vw, 460px, 60dvh);
+        aspect-ratio: 1;
+        margin: 0 auto;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .ring .track, .ring .bar { fill: none; stroke-width: 11; }
       .ring .track { stroke: var(--ring-track); }
       .ring .bar {
-        stroke: var(--accent);
+        stroke: url(#ringGrad);
         stroke-linecap: round;
-        transition: stroke-dashoffset .3s ease;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+        transition: stroke-dashoffset .28s ease;
+        filter: drop-shadow(0 3px 8px rgba(14, 122, 95, .35));
+      }
+      .ring .tick { fill: var(--tick); transition: fill .25s; }
+      .ring .tick.on { fill: var(--gold); }
+      .ripple {
+        position: absolute;
+        inset: 9.5%;
+        border-radius: 50%;
+        border: 3px solid var(--accent);
+        pointer-events: none;
+        animation: ripple .55s ease-out forwards;
+      }
+      @keyframes ripple {
+        from { transform: scale(.94); opacity: .45; }
+        to { transform: scale(1.14); opacity: 0; }
       }
       .tap {
         position: absolute;
-        inset: 22px;
+        inset: 9.5%;
         border-radius: 50%;
         border: none;
         cursor: pointer;
@@ -142,92 +307,111 @@
         align-items: center;
         justify-content: center;
         gap: 2px;
-        padding: 24px;
+        padding: 26px;
         touch-action: manipulation;
         user-select: none;
         -webkit-user-select: none;
-        transition: transform .08s ease;
+        transition: transform .08s ease, background .3s ease;
       }
       .tap:active { transform: scale(.965); }
-      .tap:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+      .tap:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
       .dhikr {
         font-family: "Amiri", serif;
         font-weight: 700;
-        font-size: 42px;
-        line-height: 1.5;
+        font-size: calc(clamp(36px, 10.5vw, 50px) * var(--scale));
+        line-height: 1.55;
         text-align: center;
       }
-      .dhikr.long { font-size: 23px; line-height: 1.9; }
+      .dhikr.long { font-size: calc(clamp(20px, 5.8vw, 27px) * var(--scale)); line-height: 1.95; }
+      .dhikr.swap { animation: swap .4s ease; }
+      @keyframes swap {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
       .count {
-        font-size: 54px;
+        font-size: calc(clamp(58px, 16vw, 76px) * var(--scale));
         font-weight: 700;
         line-height: 1.15;
         font-variant-numeric: tabular-nums;
         color: var(--accent-deep);
       }
-      @media (prefers-color-scheme: dark) { .count { color: var(--accent); } }
       .count.pop { animation: pop .22s ease; }
       @keyframes pop { 40% { transform: scale(1.14); } }
-      .of { color: var(--muted); font-size: 15px; }
-      .hint { color: var(--muted); font-size: 14px; margin: 18px 0 0; text-align: center; }
+      .of { color: var(--muted); font-size: calc(15px * var(--scale)); font-variant-numeric: tabular-nums; }
+      .hint {
+        color: var(--muted);
+        font-size: calc(14.5px * var(--scale));
+        margin: 16px 0 0;
+        text-align: center;
+        min-height: 1.6em;
+      }
 
       /* overall progress */
-      .overall { width: 100%; margin-top: 26px; }
+      .overall { width: 100%; margin-top: 24px; }
       .overall .row {
-        display: flex; justify-content: space-between;
-        font-size: 13.5px; color: var(--muted); margin-bottom: 7px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        font-size: calc(13.5px * var(--scale));
+        color: var(--muted);
+        margin-bottom: 7px;
+        font-variant-numeric: tabular-nums;
       }
-      .overall .row b { color: var(--ink); font-variant-numeric: tabular-nums; }
-      .track-bar {
-        height: 8px; border-radius: 99px; background: var(--ring-track); overflow: hidden;
-      }
+      .overall .row b { color: var(--ink); }
+      .track-bar { height: 9px; border-radius: 99px; background: var(--ring-track); overflow: hidden; }
       .track-bar i {
         display: block; height: 100%; width: 0%;
-        background: linear-gradient(90deg, var(--accent-deep), var(--accent));
-        border-radius: 99px; transition: width .3s ease;
+        background: linear-gradient(90deg, var(--accent-deep), var(--accent), var(--gold));
+        border-radius: 99px;
+        transition: width .3s ease;
       }
 
-      .controls { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; justify-content: center; }
+      .controls { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
       .btn {
         font-family: inherit;
-        font-size: 15px; font-weight: 600;
+        font-size: calc(15px * var(--scale));
+        font-weight: 600;
         padding: 11px 22px;
-        min-height: 44px;
+        min-height: 46px;
         border-radius: 99px;
         border: 1px solid var(--line);
         background: var(--surface);
         color: var(--ink);
         cursor: pointer;
         touch-action: manipulation;
+        transition: transform .08s, background .2s, border-color .2s, color .2s;
       }
       .btn:active { transform: scale(.97); }
+      .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       .btn:disabled { opacity: .4; cursor: default; }
       .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-      @media (prefers-color-scheme: dark) { .btn.primary { color: #06231b; } }
+      .btn.armed { background: var(--danger); border-color: var(--danger); color: #fff; }
 
-      /* notes */
-      .notes {
+      /* cards */
+      .card {
         width: 100%;
-        margin-top: 34px;
+        margin-top: 30px;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 22px;
         box-shadow: var(--shadow);
         padding: 22px;
+        transition: background .3s ease, border-color .3s ease;
       }
-      .notes h2 {
+      .card h2 {
         font-family: "Amiri", serif;
-        font-size: 26px;
+        font-size: calc(26px * var(--scale));
         line-height: 1.5;
-        margin: 0 0 10px;
+        margin: 0 0 8px;
       }
+      .card .note { color: var(--muted); font-size: calc(14.5px * var(--scale)); line-height: 1.9; margin: 0 0 14px; }
       .notes ul { list-style: none; margin: 0; padding: 0; }
       .notes li {
         position: relative;
         padding: 7px 22px 7px 0;
-        font-size: 15.5px;
+        font-size: calc(15.5px * var(--scale));
         line-height: 1.9;
-        color: var(--ink);
       }
       .notes li::before {
         content: "";
@@ -240,35 +424,15 @@
       }
       .notes li + li { border-top: 1px solid var(--line); }
 
-      /* WhatsApp version */
-      .wa {
-        width: 100%;
-        margin-top: 34px;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 22px;
-        box-shadow: var(--shadow);
-        padding: 22px;
-      }
-      .wa h2 {
-        font-family: "Amiri", serif;
-        font-size: 26px;
-        line-height: 1.5;
-        margin: 0 0 6px;
-      }
-      .wa .note { color: var(--muted); font-size: 14.5px; line-height: 1.9; margin: 0 0 16px; }
       .wa-bubble {
-        background: #d9fdd3;
-        color: #12312a;
+        background: var(--wa-bg);
+        color: var(--wa-ink);
         border-radius: 14px;
         padding: 14px 16px;
-        font-size: 15.5px;
+        font-size: calc(15.5px * var(--scale));
         line-height: 1.95;
         white-space: pre-wrap;
         word-break: break-word;
-      }
-      @media (prefers-color-scheme: dark) {
-        .wa-bubble { background: #005c4b; color: #e8f3ee; }
       }
       .wa-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
       .wa-actions .btn {
@@ -280,7 +444,7 @@
         text-decoration: none;
       }
       .btn.wa-btn { background: #25d366; border-color: #25d366; color: #06301c; }
-      .copy-status { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; min-height: 1.4em; text-align: center; }
+      .copy-status { color: var(--muted); font-size: calc(13.5px * var(--scale)); margin: 10px 0 0; min-height: 1.4em; text-align: center; }
 
       /* done state */
       .done-card {
@@ -290,22 +454,28 @@
         border: 1px solid var(--line);
         border-radius: 22px;
         box-shadow: var(--shadow);
-        padding: 34px 26px 28px;
+        padding: 36px 26px 28px;
         width: 100%;
       }
       .done-card.show { display: block; animation: rise .45s ease; }
       @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
       .done-card .mark {
-        width: 64px; height: 64px; margin: 0 auto 14px;
+        width: 68px; height: 68px; margin: 0 auto 14px;
         border-radius: 50%;
         background: var(--accent-soft);
         display: grid; place-items: center;
+        animation: markPop .55s cubic-bezier(.34, 1.56, .64, 1);
       }
+      @keyframes markPop { from { transform: scale(.4); opacity: 0; } }
       .done-card h2 {
         font-family: "Amiri", serif;
-        font-size: 32px; margin: 0 0 8px; line-height: 1.5;
+        font-size: calc(34px * var(--scale));
+        margin: 0 0 8px;
+        line-height: 1.5;
       }
-      .done-card p { color: var(--muted); margin: 0 0 20px; line-height: 1.9; font-size: 15.5px; }
+      .done-card p { color: var(--muted); margin: 0 0 8px; line-height: 1.9; font-size: calc(15.5px * var(--scale)); }
+      .done-card .done-time { font-weight: 700; color: var(--accent-deep); margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+      .done-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
       .hidden { display: none !important; }
       @media (prefers-reduced-motion: reduce) {
         * { animation: none !important; transition: none !important; }
@@ -316,17 +486,36 @@
     <main>
       <p class="kicker">بعد كل صلاة</p>
       <h1>أذكار بعد الصلاة</h1>
-      <p class="sub">دوس على الدايرة مع كل مرة، وهينقلك للذكر اللي بعده لوحده</p>
+      <p class="sub">دوس في أي حتة في الدايرة مع كل مرة، وهينقلك للذكر اللي بعده لوحده</p>
+
+      <div class="toolbar" role="group" aria-label="إعدادات العدّاد">
+        <button class="tool" id="themeBtn" type="button" aria-label="تبديل الوضع الفاتح والغامق"></button>
+        <span class="font-group" role="group" aria-label="حجم الخط">
+          <button id="fontMinus" type="button" aria-label="تصغير الخط">A−</button>
+          <span class="font-label" id="fontLabel">الخط 100%</span>
+          <button id="fontPlus" type="button" aria-label="تكبير الخط">A+</button>
+        </span>
+        <button class="tool" id="vibrateBtn" type="button" aria-pressed="true"></button>
+        <button class="tool" id="wakeBtn" type="button" aria-pressed="true"></button>
+      </div>
 
       <ol class="steps" id="steps" aria-label="ترتيب الأذكار"></ol>
 
       <div id="counterArea">
-        <div class="counter-wrap">
-          <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
-            <circle class="track" cx="100" cy="100" r="92"></circle>
-            <circle class="bar" id="ringBar" cx="100" cy="100" r="92"></circle>
+        <div class="counter-wrap" id="counterWrap">
+          <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0a5c48"></stop>
+                <stop offset="60%" stop-color="#0e7a5f"></stop>
+                <stop offset="100%" stop-color="#c99a3a"></stop>
+              </linearGradient>
+            </defs>
+            <circle class="track" cx="110" cy="110" r="96"></circle>
+            <circle class="bar" id="ringBar" cx="110" cy="110" r="96"></circle>
+            <g id="ticks"></g>
           </svg>
-          <button class="tap" id="tapBtn" type="button" aria-live="polite">
+          <button class="tap" id="tapBtn" type="button" aria-live="polite" aria-label="عدّ الذكر الحالي">
             <span class="dhikr" id="dhikrText"></span>
             <span class="count" id="countText">0</span>
             <span class="of" id="ofText"></span>
@@ -337,15 +526,23 @@
 
       <section class="done-card" id="doneCard" aria-live="polite">
         <div class="mark" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
         <h2>تقبّل الله منك</h2>
         <p>خلّصت الأذكار الستة: أستغفر الله 3، اللهم أنت السلام، ومنك السلام، تباركت يا ذا الجلال والإكرام مرة واحدة، سبحان الله 33، الحمد لله 33، الله أكبر 33، ولا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير مرة واحدة.</p>
-        <button class="btn primary" id="againBtn" type="button">ابدأ من جديد</button>
+        <p class="done-time" id="doneTime"></p>
+        <div class="done-actions">
+          <button class="btn primary" id="againBtn" type="button">ابدأ من جديد</button>
+          <button class="btn" id="undoDoneBtn" type="button">رجوع خطوة</button>
+        </div>
       </section>
 
       <div class="overall" id="overall">
-        <div class="row"><span>التقدّم الكلي</span><span><b id="totalDone">0</b> من 104</span></div>
+        <div class="row">
+          <span>التقدّم الكلي</span>
+          <span>الوقت <b id="elapsed">0:00</b></span>
+          <span><b id="totalDone">0</b> من 104 (<b id="totalPct">0%</b>)</span>
+        </div>
         <div class="track-bar"><i id="totalBar"></i></div>
       </div>
 
@@ -354,7 +551,13 @@
         <button class="btn" id="resetBtn" type="button">تصفير العدّاد</button>
       </div>
 
-      <section class="notes" aria-labelledby="notesTitle">
+      <section class="card install" id="installCard" aria-labelledby="installTitle">
+        <h2 id="installTitle">ثبّته على شاشتك الرئيسية</h2>
+        <p class="note">ثبّت العدّاد زي تطبيق على شاشتك الرئيسية، فيفتح بسرعة من غير ما تدوّر على الرابط كل مرة. على آيفون: دوس زر المشاركة في المتصفح واختار «إضافة إلى الشاشة الرئيسية»، وعلى أندرويد هيظهر زرار التثبيت هنا لما المتصفح يسمح.</p>
+        <button class="btn primary hidden" id="installBtn" type="button">تثبيت العدّاد</button>
+      </section>
+
+      <section class="card notes" aria-labelledby="notesTitle">
         <h2 id="notesTitle">ملحوظات سريعة</h2>
         <ul>
           <li>الأذكار بعد الصلاة سُنّة، لو نسيتها صلاتك صحيحة.</li>
@@ -363,7 +566,7 @@
         </ul>
       </section>
 
-      <section class="wa" aria-labelledby="waTitle">
+      <section class="card wa" aria-labelledby="waTitle">
         <h2 id="waTitle">نفس الأذكار على واتساب</h2>
         <p class="note">رسالة واتساب العادية ما بتشغّلش عدّاد باللمس جواها، فجهّزت لك نفس الأذكار بنفس الترتيب والعدد في رسالة جاهزة: افتح واتساب وابعتها لنفسك أو لحد تحبه، أو انسخها والزقها في أي محادثة. ولو بدأت العدّ هنا، الرسالة هتتحدّث بتقدّمك الحالي.</p>
         <div class="wa-bubble" id="waPreview"></div>
@@ -385,39 +588,62 @@
         { text: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", short: "لا إله إلا الله…", target: 1 }
       ];
       var TOTAL = 104;
-      var step = 0;   // index into ADHKAR
-      var count = 0;  // count within current dhikr
+      var step = 0;          // index into ADHKAR
+      var count = 0;         // count within current dhikr
       var finished = false;
+      var startedAt = null;  // timestamp of first tap
+      var finishedElapsed = null;
 
-      var stepsEl = document.getElementById("steps");
-      var dhikrText = document.getElementById("dhikrText");
-      var countText = document.getElementById("countText");
-      var ofText = document.getElementById("ofText");
-      var hint = document.getElementById("hint");
-      var ringBar = document.getElementById("ringBar");
-      var totalDone = document.getElementById("totalDone");
-      var totalBar = document.getElementById("totalBar");
-      var undoBtn = document.getElementById("undoBtn");
-      var waPreview = document.getElementById("waPreview");
-      var waBtn = document.getElementById("waBtn");
-      var copyStatus = document.getElementById("copyStatus");
-      var CIRC = 2 * Math.PI * 92;
+      var settings = { theme: "auto", scale: 1, vibrate: true, wake: true };
+      var listeners = [];
+      function notify() {
+        var snap = snapshot();
+        listeners.forEach(function (fn) { try { fn(snap); } catch (e) {} });
+      }
+      function snapshot() {
+        return {
+          step: step, count: count, finished: finished,
+          elapsedMs: finishedElapsed != null ? finishedElapsed
+            : (startedAt ? Date.now() - startedAt : 0),
+          settings: {
+            theme: settings.theme, scale: settings.scale,
+            vibrate: settings.vibrate, wake: settings.wake
+          }
+        };
+      }
+
+      var $ = function (id) { return document.getElementById(id); };
+      var stepsEl = $("steps"), dhikrText = $("dhikrText"), countText = $("countText"),
+        ofText = $("ofText"), hint = $("hint"), ringBar = $("ringBar"), ticksEl = $("ticks"),
+        totalDone = $("totalDone"), totalBar = $("totalBar"), totalPct = $("totalPct"),
+        elapsedEl = $("elapsed"), undoBtn = $("undoBtn"), resetBtn = $("resetBtn"),
+        waPreview = $("waPreview"), waBtn = $("waBtn"), copyStatus = $("copyStatus"),
+        counterWrap = $("counterWrap"), themeBtn = $("themeBtn"),
+        vibrateBtn = $("vibrateBtn"), wakeBtn = $("wakeBtn"), fontLabel = $("fontLabel");
+      var CIRC = 2 * Math.PI * 96;
       ringBar.style.strokeDasharray = CIRC;
+      var tickStep = -1;
 
       function ar(n) { return String(n); }
+      function fmtTime(ms) {
+        var s = Math.floor(ms / 1000);
+        return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+      }
 
-      ADHKAR.forEach(function (d, i) {
+      ADHKAR.forEach(function (d) {
         var li = document.createElement("li");
-        li.innerHTML = '<span class="name"></span><span class="target"></span>';
+        li.innerHTML =
+          '<span class="badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>' +
+          '<span class="name"></span><span class="target"></span>';
         li.querySelector(".name").textContent = d.short;
-        li.querySelector(".target").textContent = ar(d.target) + (d.target === 1 ? " مرة" : " مرة");
         stepsEl.appendChild(li);
       });
 
       function doneSoFar() {
+        if (finished) return TOTAL;
         var sum = count;
         for (var i = 0; i < step; i++) sum += ADHKAR[i].target;
-        return finished ? TOTAL : sum;
+        return sum;
       }
 
       function buildWaText() {
@@ -462,6 +688,20 @@
         });
       }
 
+      function buildTicks() {
+        if (tickStep === step) return;
+        tickStep = step;
+        var target = ADHKAR[Math.min(step, ADHKAR.length - 1)].target;
+        var r = target === 1 ? 4 : target <= 3 ? 3.2 : 2.1;
+        var html = "";
+        for (var i = 0; i < target; i++) {
+          var a = (-90 + i * 360 / target) * Math.PI / 180;
+          html += '<circle class="tick" cx="' + (110 + 106 * Math.cos(a)).toFixed(1) +
+            '" cy="' + (110 + 106 * Math.sin(a)).toFixed(1) + '" r="' + r + '"></circle>';
+        }
+        ticksEl.innerHTML = html;
+      }
+
       function render(pop) {
         var d = ADHKAR[Math.min(step, ADHKAR.length - 1)];
         dhikrText.textContent = d.text;
@@ -473,22 +713,30 @@
           void countText.offsetWidth;
           countText.classList.add("pop");
         }
-        var frac = d.target ? count / d.target : 0;
-        ringBar.style.strokeDashoffset = CIRC * (1 - frac);
+        ringBar.style.strokeDashoffset = CIRC * (1 - (d.target ? count / d.target : 0));
+        buildTicks();
+        var tickEls = ticksEl.children;
+        for (var t = 0; t < tickEls.length; t++) {
+          tickEls[t].classList.toggle("on", finished || t < count);
+        }
 
         var lis = stepsEl.children;
         for (var i = 0; i < lis.length; i++) {
           lis[i].className = finished || i < step ? "done" : (i === step ? "active" : "");
-          var t = lis[i].querySelector(".target");
-          if (finished || i < step) t.textContent = "تمّت ✓";
-          else if (i === step) t.textContent = ar(count) + " من " + ar(ADHKAR[i].target);
-          else t.textContent = ar(ADHKAR[i].target) + " مرة";
+          var tg = lis[i].querySelector(".target");
+          if (finished || i < step) tg.textContent = ar(ADHKAR[i].target) + " من " + ar(ADHKAR[i].target);
+          else if (i === step) tg.textContent = ar(count) + " من " + ar(ADHKAR[i].target);
+          else tg.textContent = "0 من " + ar(ADHKAR[i].target);
         }
 
         var total = doneSoFar();
         totalDone.textContent = ar(total);
+        totalPct.textContent = Math.round(total / TOTAL * 100) + "%";
         totalBar.style.width = (total / TOTAL * 100) + "%";
         undoBtn.disabled = total === 0;
+        resetBtn.disabled = total === 0;
+        elapsedEl.textContent = fmtTime(finishedElapsed != null ? finishedElapsed
+          : (startedAt ? Date.now() - startedAt : 0));
         updateWa();
 
         if (!finished) {
@@ -498,55 +746,200 @@
         }
       }
 
-      function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+      function buzz(pattern) {
+        if (settings.vibrate && navigator.vibrate) navigator.vibrate(pattern);
+      }
+
+      function ripple() {
+        var s = document.createElement("span");
+        s.className = "ripple";
+        counterWrap.appendChild(s);
+        setTimeout(function () { s.remove(); }, 600);
+      }
+
+      function swapAnim() {
+        dhikrText.classList.remove("swap");
+        void dhikrText.offsetWidth;
+        dhikrText.classList.add("swap");
+      }
+
+      /* ---- Wake Lock: keep the screen on while counting ---- */
+      var wakeLock = null;
+      function updateWakeBtn() {
+        wakeBtn.setAttribute("aria-pressed", settings.wake ? "true" : "false");
+        wakeBtn.classList.toggle("live", !!wakeLock);
+        wakeBtn.innerHTML =
+          '<span class="dot" aria-hidden="true"></span>' +
+          "<span>الشاشة تفضل منوّرة: " + (settings.wake ? "شغّال" : "مقفول") + "</span>";
+      }
+      function requestWake() {
+        if (!settings.wake || finished || !startedAt || wakeLock) return;
+        if (!("wakeLock" in navigator)) return;
+        navigator.wakeLock.request("screen").then(function (lock) {
+          wakeLock = lock;
+          lock.addEventListener("release", function () {
+            if (wakeLock === lock) wakeLock = null;
+            updateWakeBtn();
+          });
+          updateWakeBtn();
+        }).catch(function () {});
+      }
+      function releaseWake() {
+        if (wakeLock) { var l = wakeLock; wakeLock = null; l.release().catch(function () {}); }
+        updateWakeBtn();
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") requestWake();
+      });
+
+      /* ---- settings UI ---- */
+      var THEME_LABELS = { auto: "الوضع: تلقائي", light: "الوضع: فاتح", dark: "الوضع: غامق" };
+      var THEME_ICONS = {
+        auto: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>',
+        light: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+        dark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+      };
+      function applySettings() {
+        if (settings.theme === "auto") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", settings.theme);
+        document.documentElement.style.setProperty("--scale", settings.scale);
+        themeBtn.innerHTML = THEME_ICONS[settings.theme] + "<span>" + THEME_LABELS[settings.theme] + "</span>";
+        fontLabel.textContent = "الخط " + Math.round(settings.scale * 100) + "%";
+        vibrateBtn.setAttribute("aria-pressed", settings.vibrate ? "true" : "false");
+        vibrateBtn.innerHTML =
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="7" width="6" height="10" rx="2"/><path d="M5 10v4M2.5 8v8M19 10v4M21.5 8v8"/></svg>' +
+          "<span>الاهتزاز: " + (settings.vibrate ? "شغّال" : "مقفول") + "</span>";
+        updateWakeBtn();
+      }
+      themeBtn.addEventListener("click", function () {
+        settings.theme = settings.theme === "auto" ? "light"
+          : settings.theme === "light" ? "dark" : "auto";
+        applySettings(); notify();
+      });
+      $("fontPlus").addEventListener("click", function () {
+        settings.scale = Math.min(1.35, Math.round((settings.scale + 0.1) * 100) / 100);
+        applySettings(); notify();
+      });
+      $("fontMinus").addEventListener("click", function () {
+        settings.scale = Math.max(0.85, Math.round((settings.scale - 0.1) * 100) / 100);
+        applySettings(); notify();
+      });
+      vibrateBtn.addEventListener("click", function () {
+        settings.vibrate = !settings.vibrate;
+        applySettings(); notify();
+        if (settings.vibrate) buzz(30);
+      });
+      wakeBtn.addEventListener("click", function () {
+        settings.wake = !settings.wake;
+        if (settings.wake) requestWake(); else releaseWake();
+        applySettings(); notify();
+      });
+
+      /* ---- counting ---- */
+      function showDone() {
+        $("counterArea").classList.add("hidden");
+        $("controls").classList.add("hidden");
+        $("doneCard").classList.add("show");
+        $("doneTime").textContent = finishedElapsed != null
+          ? "أخدت " + fmtTime(finishedElapsed) + " دقيقة:ثانية — تقبّل الله"
+          : "";
+      }
+      function hideDone() {
+        $("counterArea").classList.remove("hidden");
+        $("controls").classList.remove("hidden");
+        $("doneCard").classList.remove("show");
+      }
 
       function tap() {
         if (finished) return;
+        if (!startedAt) startedAt = Date.now();
+        requestWake();
+        ripple();
         count++;
         var d = ADHKAR[step];
         if (count >= d.target) {
           if (step === ADHKAR.length - 1) {
             finished = true;
-            buzz([60, 60, 120]);
+            finishedElapsed = startedAt ? Date.now() - startedAt : null;
+            buzz([70, 50, 70, 50, 170]);
             render(true);
-            document.getElementById("counterArea").classList.add("hidden");
-            document.getElementById("controls").classList.add("hidden");
-            document.getElementById("doneCard").classList.add("show");
+            showDone();
+            releaseWake();
+            notify();
             return;
           }
           step++;
           count = 0;
-          buzz([50, 50, 50]);
+          buzz([50, 45, 80]);
+          render(true);
+          swapAnim();
         } else {
-          buzz(12);
+          buzz(14);
+          render(true);
         }
-        render(true);
+        notify();
       }
 
       function undo() {
-        if (finished) return;
+        if (finished) {
+          finished = false;
+          finishedElapsed = null;
+          step = ADHKAR.length - 1;
+          count = ADHKAR[step].target - 1;
+          hideDone();
+          buzz(20);
+          render(false);
+          notify();
+          return;
+        }
         if (count > 0) count--;
-        else if (step > 0) { step--; count = ADHKAR[step].target - 1; }
+        else if (step > 0) { step--; count = ADHKAR[step].target - 1; swapAnim(); }
+        else return;
+        buzz(10);
         render(false);
+        notify();
       }
 
       function reset() {
         step = 0; count = 0; finished = false;
-        document.getElementById("counterArea").classList.remove("hidden");
-        document.getElementById("controls").classList.remove("hidden");
-        document.getElementById("doneCard").classList.remove("show");
+        startedAt = null; finishedElapsed = null;
+        disarmReset();
+        hideDone();
+        releaseWake();
         render(false);
+        notify();
       }
 
-      document.getElementById("tapBtn").addEventListener("click", tap);
+      var resetTimer = null;
+      function disarmReset() {
+        resetBtn.classList.remove("armed");
+        resetBtn.textContent = "تصفير العدّاد";
+        if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+      }
+      resetBtn.addEventListener("click", function () {
+        if (resetBtn.classList.contains("armed")) {
+          buzz([35, 45, 35]);
+          reset();
+          return;
+        }
+        resetBtn.classList.add("armed");
+        resetBtn.textContent = "متأكد؟ دوس تاني للتصفير";
+        resetTimer = setTimeout(disarmReset, 3200);
+      });
+
+      $("tapBtn").addEventListener("click", tap);
+      counterWrap.addEventListener("click", function (e) {
+        if (e.target === counterWrap || e.target.closest(".ring")) tap();
+      });
       undoBtn.addEventListener("click", undo);
-      document.getElementById("resetBtn").addEventListener("click", reset);
-      document.getElementById("againBtn").addEventListener("click", reset);
-      document.getElementById("copyBtn").addEventListener("click", function () {
-        var text = buildWaText();
+      $("undoDoneBtn").addEventListener("click", undo);
+      $("againBtn").addEventListener("click", function () { buzz(25); reset(); });
+      $("copyBtn").addEventListener("click", function () {
+        copyText(buildWaText(), "اتنسخ النص، الزقه في واتساب على طول.");
+      });
+      function copyText(text, okMsg) {
         function done(ok) {
-          copyStatus.textContent = ok
-            ? "اتنسخ النص، الزقه في واتساب على طول."
+          copyStatus.textContent = ok ? okMsg
             : "النسخ ما نفعش هنا، حدّد نص المعاينة وانسخه يدويًا.";
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -563,14 +956,130 @@
           document.body.removeChild(ta);
           done(ok);
         }
-      });
+      }
       document.addEventListener("keydown", function (e) {
-        if ((e.code === "Space" || e.code === "Enter") && document.activeElement.tagName !== "BUTTON" && document.activeElement.tagName !== "A") {
+        var tag = document.activeElement && document.activeElement.tagName;
+        if ((e.code === "Space" || e.code === "Enter") && tag !== "BUTTON" && tag !== "A") {
           e.preventDefault(); tap();
         }
       });
 
+      setInterval(function () {
+        if (startedAt && !finished) {
+          elapsedEl.textContent = fmtTime(Date.now() - startedAt);
+        }
+      }, 500);
+
+      /* ---- install prompt + offline (standalone copy) ---- */
+      var installBtn = $("installBtn"), installCard = $("installCard");
+      var deferredPrompt = null;
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+        installCard.classList.add("hidden");
+      }
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove("hidden");
+      });
+      installBtn.addEventListener("click", function () {
+        if (!deferredPrompt) return;
+        var showInstall = deferredPrompt.prompt.bind(deferredPrompt);
+        showInstall();
+        deferredPrompt.userChoice.then(function (choice) {
+          if (choice.outcome === "accepted") installCard.classList.add("hidden");
+          deferredPrompt = null;
+          installBtn.classList.add("hidden");
+        });
+      });
+      window.addEventListener("appinstalled", function () {
+        installCard.classList.add("hidden");
+      });
+      var manifestHref = $("manifestLink").getAttribute("href") || "";
+      if ("serviceWorker" in navigator && manifestHref.indexOf("manifest.webmanifest") !== -1) {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      }
+
+      /* ---- public API (used by the standalone copy to save progress) ---- */
+      window.AzkarCounter = {
+        getSnapshot: snapshot,
+        onChange: function (fn) { listeners.push(fn); },
+        copyText: copyText,
+        restore: function (snap) {
+          if (!snap) return;
+          if (snap.settings) {
+            if (["auto", "light", "dark"].indexOf(snap.settings.theme) !== -1) settings.theme = snap.settings.theme;
+            if (typeof snap.settings.scale === "number") settings.scale = Math.min(1.35, Math.max(0.85, snap.settings.scale));
+            settings.vibrate = snap.settings.vibrate !== false;
+            settings.wake = snap.settings.wake !== false;
+          }
+          var s = Math.min(Math.max(0, snap.step | 0), ADHKAR.length - 1);
+          step = s;
+          count = Math.min(Math.max(0, snap.count | 0), ADHKAR[s].target - 1);
+          finished = !!snap.finished;
+          if (finished) { count = ADHKAR[step].target; }
+          var total = doneSoFar();
+          if (total > 0 || finished) {
+            startedAt = Date.now() - (snap.elapsedMs || 0);
+          }
+          finishedElapsed = finished ? (snap.elapsedMs || null) : null;
+          applySettings();
+          if (finished) showDone(); else hideDone();
+          render(false);
+        }
+      };
+
+      applySettings();
       render(false);
     </script>
+    <script>
+      /* Standalone copy only: save progress + settings on this device,
+         and share this page's own link. */
+      (function () {
+        var KEY = "azkar-after-salah-v1";
+        try {
+          var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+          if (saved && saved.snapshot) {
+            var age = Date.now() - (saved.savedAt || 0);
+            if (saved.snapshot.finished && age > 6 * 60 * 60 * 1000) {
+              saved.snapshot.step = 0;
+              saved.snapshot.count = 0;
+              saved.snapshot.finished = false;
+              saved.snapshot.elapsedMs = 0;
+            }
+            window.AzkarCounter.restore(saved.snapshot);
+          }
+        } catch (e) {}
+        window.AzkarCounter.onChange(function (snap) {
+          try {
+            localStorage.setItem(KEY, JSON.stringify({ snapshot: snap, savedAt: Date.now() }));
+          } catch (e) {}
+        });
+
+        var waSection = document.querySelector(".wa");
+        var status = document.getElementById("copyStatus");
+        if (waSection && status) {
+          var row = document.createElement("div");
+          row.className = "wa-actions";
+          var share = document.createElement("a");
+          share.className = "btn wa-btn";
+          share.target = "_blank";
+          share.rel = "noopener";
+          share.textContent = "شارك رابط العدّاد على واتساب";
+          share.href = "https://wa.me/?text=" + encodeURIComponent(
+            "*عدّاد أذكار بعد الصلاة*\nعدّ أذكارك بعد كل صلاة من هنا:\n" + location.href
+          );
+          var copyLink = document.createElement("button");
+          copyLink.className = "btn";
+          copyLink.type = "button";
+          copyLink.textContent = "انسخ رابط العدّاد";
+          copyLink.addEventListener("click", function () {
+            window.AzkarCounter.copyText(location.href, "اتنسخ رابط العدّاد، ابعته لأي حد تحبه.");
+          });
+          row.appendChild(share);
+          row.appendChild(copyLink);
+          waSection.insertBefore(row, status);
+        }
+      })();
+        </script>
   </body>
 </html>
